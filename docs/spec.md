@@ -30,6 +30,14 @@ Decided
 - Set and match wins get a graphic, big for the emphasized team, automatically on the winning point.
 - Full-screen style is chosen per team: generic stripes, or a team design. The built-in design is a generic volleyball. Others are uploaded on the setup page and stay available for later matches.
 
+## Before, between and after
+Decided
+- Panels over the live camera, not full screen. The phone offers them, nothing appears by itself, and the next point takes them down. The score bug hides while one is up.
+- Between sets: every finished set's score, sets won, the next set and a countdown.
+
+Default
+- The countdown is 3 minutes from confirming the set. 0 turns it off.
+
 ## Timeouts
 Decided
 - Every timeout shows a bar with a countdown, 1 minute by default and adjustable. The phone can clear it.

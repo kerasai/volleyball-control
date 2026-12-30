@@ -47,7 +47,7 @@ function draw() {
   put($('match'), field('emph', 'Emphasized team', `<select>${options([['a', name(g, 'a')], ['b', name(g, 'b')], ['', 'None, treat both the same']], s.emph)}</select>`)
     + field('nbar', 'Name in the bar', `<select>${options([['full', 'Full name'], ['short', 'Short name']], s.nbar)}</select>`)
     + field('best', 'Match length', `<select data-num>${options([[1, 'One set'], [3, 'Best of 3'], [5, 'Best of 5']], s.best)}</select>`)
-    + num('target', 'Points to win a set', 5, 50) + num('deciding', 'Points in the deciding set', 5, 50) + num('cap', 'Point cap (0 for none)', 0, 99) + num('timeouts', 'Timeouts per set', 0, 4) + num('timeoutSecs', 'Timeout countdown (seconds)', 5, 600));
+    + num('target', 'Points to win a set', 5, 50) + num('deciding', 'Points in the deciding set', 5, 50) + num('cap', 'Point cap (0 for none)', 0, 99) + num('timeouts', 'Timeouts per set', 0, 4) + num('timeoutSecs', 'Timeout countdown (seconds)', 5, 600) + num('breakSecs', 'Set break countdown (seconds, 0 for none)', 0, 900));
   put($('fx'), Object.entries(EFFECTS).map(([id, n]) => `<label class="chk"><input type="checkbox" data-x="${id}" ${s.fx[id] ? 'checked' : ''}>${n}</label>`).join(''));
   const key = (id, label) => `<label>${label}<input data-key="${id}" value="${esc(r.keys[id])}" readonly></label>`;
   put($('cams'), r.cams.map((c, i) => { const known = S.obs.scenes.includes(c.scene) || !c.scene;

@@ -46,6 +46,17 @@ test('confirming a set resets points and timeouts, and the deciding set goes to 
   assert.equal(g.pop.text, 'Match win'); assert.equal(g.pop.sub, 'Sets 2–1');
   apply(g, { do: 'endSet' }, T); assert.equal(g.match.done, 'a'); assert.equal(point(g, 'b'), false);
 });
+test('the set break panel shows between sets only, and set scores are kept', () => {
+  const g = at(24, 20), act = (o, now = T) => apply(g, { do: o }, now);
+  assert.equal(act('setBreak'), false);
+  point(g, 'a'); act('endSet', T + 5);
+  assert.deepEqual(g.match.scores, [{ a: 25, b: 20 }]); assert.equal(g.match.breakAt, T + 5);
+  assert.ok(act('setBreak')); assert.equal(g.pop.kind, 'break');
+  assert.equal(expire(g, T + 9e6), false, 'it stays up'); point(g, 'b'); assert.equal(g.pop, null);
+  assert.equal(act('setBreak'), false, 'not once the set has started');
+  act('undo'); act('undo'); assert.deepEqual(g.match.scores, []); assert.equal(g.match.a.pts, 25);
+  delete g.match.scores; act('endSet'); assert.equal(g.match.scores.length, 1, 'a match saved by an older version');
+});
 test('only the emphasized team\'s own successes go big', () => {
   const g = at(1, 1);
   assert.equal(apply(g, { do: 'reason', text: 'Ace', earned: true }, T), false, 'needs a point first');

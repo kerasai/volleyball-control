@@ -20,7 +20,7 @@ export const newGame = () => ({
       b: { full: 'Visitors', short: 'VIS', p: '#ffffff', s: '#1d4fd1', art: '' },
     },
     left: 'a', emph: 'a', nbar: 'full',
-    best: 3, target: 25, deciding: 15, cap: 0, timeouts: 2, timeoutSecs: 60,
+    best: 3, target: 25, deciding: 15, cap: 0, timeouts: 2, timeoutSecs: 60, breakSecs: 180,
     fx: { glow: true, rings: true, streaks: true, panel: true },
   },
   match: freshMatch(2),
@@ -35,6 +35,8 @@ export const newGame = () => ({
 export const freshMatch = timeouts => ({
   a: { pts: 0, sets: 0, to: timeouts }, b: { pts: 0, sets: 0, to: timeouts },
   serve: 'a', first: 'a', no: 1, last: null, why: '', done: '',
+  scores: [],   // final score of each finished set: [{ a, b }]
+  breakAt: 0,   // when the last set was confirmed, so the break countdown runs from there
 });
 
 // ---- questions about the current match ----
@@ -52,6 +54,8 @@ export const goal = g => (Math.min(g.match.a.pts, g.match.b.pts) >= target(g) - 
 // Match length for the score bug. A single-set match needs no line.
 export const matchLength = g => (g.setup.best > 1 ? `Best of ${g.setup.best}` : '');
 export const canHype = g => !!g.setup.emph && !g.match.done && g.offer === other(g.setup.emph);
+// Between sets: a set has been confirmed and the next one has no points yet
+export const betweenSets = g => !g.match.done && g.match.no > 1 && !g.match.a.pts && !g.match.b.pts;
 // "Set point", "Match point", "Set win", "Match win" or '' for one team
 export const tag = (g, k) => {
   if (g.match.done) return g.match.done === k ? 'Match win' : '';
@@ -109,12 +113,16 @@ const ACTIONS = {
   },
   skipHype(g) { g.offer = ''; },
   dead(g, { text }, now) { if (!text) return false; show(g, now, { kind: 'dead', text, ms: 0 }); },
+  // The panel between sets. It stays until it is hidden or the next point is scored.
+  setBreak(g, _, now) { if (!betweenSets(g)) return false; show(g, now, { kind: 'break', k: '', text: 'Set break', ms: 0 }); },
   clear(g, _, now) { show(g, now, null); },
   endSet(g, _, now) {
     const k = setWinner(g), m = g.match;
     if (!k) return false;
     remember(g, 'end of set');
     m[k].sets++;
+    m.scores = [...(m.scores || []), { a: m.a.pts, b: m.b.pts }]; // a match saved by an older version has no list
+    m.breakAt = now;
     if (m[k].sets >= setsNeeded(g)) m.done = k;
     else {
       m.no++;
@@ -162,7 +170,7 @@ const ACTIONS = {
     if (['full', 'short'].includes(patch.nbar)) s.nbar = patch.nbar;
     if ([1, 3, 5].includes(patch.best)) s.best = patch.best;
     const num = (f, lo, hi) => { if (Number.isFinite(patch[f])) s[f] = Math.min(hi, Math.max(lo, Math.round(patch[f]))); };
-    num('target', 5, 50); num('deciding', 5, 50); num('cap', 0, 99); num('timeouts', 0, 4); num('timeoutSecs', 5, 600);
+    num('target', 5, 50); num('deciding', 5, 50); num('cap', 0, 99); num('timeouts', 0, 4); num('timeoutSecs', 5, 600); num('breakSecs', 0, 900);
     for (const f of Object.keys(EFFECTS)) if (typeof patch.fx?.[f] === 'boolean') s.fx[f] = patch.fx[f];
     if (s.timeouts !== before) for (const k of TEAMS) g.match[k].to = Math.max(0, s.timeouts - (before - g.match[k].to));
   },

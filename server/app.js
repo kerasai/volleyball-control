@@ -40,7 +40,7 @@ export async function startApp({ config, stateFile, artDir = join(dirname(stateF
   let art = store.list();
   const saved = load(stateFile);
   const fresh = newGame(), rig = { ...defaultRig(), ...saved?.rig };
-  const game = saved?.game ? { ...fresh, ...saved.game, setup: { ...fresh.setup, ...saved.game.setup } } : fresh;
+  const game = saved?.game ? { ...fresh, ...saved.game, setup: { ...fresh.setup, ...saved.game.setup }, match: { ...fresh.match, ...saved.game.match } } : fresh;
 
   // ---- pages ----
   const http = createServer(async (req, res) => {

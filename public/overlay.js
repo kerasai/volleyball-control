@@ -12,7 +12,7 @@ let G = null, first = true, lastEvent = 0;
 
 // Shrinks long names and messages until they fit their box.
 const fit = () => {
-  for (const e of document.querySelectorAll('.nm b,.tk b,.reg,.dead')) {
+  for (const e of document.querySelectorAll('.nm b,.tk b,.reg,.dead,.card .cn')) {
     e.style.fontSize = '';
     let f = parseFloat(getComputedStyle(e).fontSize); const min = f * .2;
     const over = () => e.scrollWidth > e.clientWidth + 1 || (e.matches('.tk b') && !e.closest('.art') && e.offsetWidth > e.closest('.tk').clientWidth * .915);
@@ -62,9 +62,23 @@ function drawRow() {
   $('over').classList.toggle('up', !!$('pop').querySelector('.dead,.reg:first-child')); // something sits on the left team's corner
 }
 
+// The panel between sets: a scoreboard of every finished set, over the live camera.
+const breakLeft = () => { const { match: m, setup: s } = G; return m.breakAt && s.breakSecs ? Math.ceil((m.breakAt + s.breakSecs * 1000 - net.now()) / 1000) : null; };
+const breakText = () => { const n = breakLeft(); return n === null ? '' : n > 0 ? `Next set in ${clock(n)}` : 'Starting soon'; };
+function drawBreak() {
+  const { match: m, setup: s } = G, sets = m.scores || [];
+  const row = k => {
+    const o = k === 'a' ? 'b' : 'a', art = design(s.teams[k].art);
+    return `<div class="cr" style="${styleOf(k)}"><span class="ca">${art ? art('') : ''}</span><b class="cn">${esc(name(G, k))}</b>${sets.map(x => `<span class="cs ${x[k] > x[o] ? 'w' : ''}">${x[k]}</span>`).join('')}<span class="ct">${m[k].sets}</span></div>`;
+  };
+  $('take').innerHTML = `<div class="card"><div class="ch"><b>End of set ${m.no - 1}</b><span id="brk">${breakText()}</span></div><div class="cl"><span class="cn"></span>${sets.map((_, i) => `<span class="cs">Set ${i + 1}</span>`).join('')}<span class="ct">Sets</span></div>${order(G).map(row).join('')}<div class="cf">Set ${m.no} up next<span>${goal(G)}</span></div></div>`;
+}
+
 function drawBig() {
   const { pop, setup } = G, big = pop && ['big', 'win', 'hype'].includes(pop.kind);
   $('glow').innerHTML = $('take').innerHTML = '';
+  $('over').classList.toggle('off', pop?.kind === 'break'); // the panel shows the same score, so the bar steps aside
+  if (pop?.kind === 'break') return drawBreak();
   if (!big) return;
   const art = design(setup.teams[pop.k].art);
   if (pop.kind === 'hype') {
@@ -101,11 +115,12 @@ const net = link({
     first = false; lastEvent = event.id;
     const newBar = once('bar', [match, setup, pop], () => drawBar(bump));
     const newRow = once('row', [setup, G.timer, pop, tag(G, 'a'), tag(G, 'b')], drawRow);
-    const newBig = once('big', [pop, setup], drawBig);
+    const newBig = once('big', [pop, setup, pop?.kind === 'break' && match], drawBig);
     if (newBar || newRow || newBig) fit();
     if (pop?.kind === 'hype' && newBig) { pulse(); pulseScore(); }
   },
 });
+setInterval(() => { const e = $('brk'), t = e && breakText(); if (e && e.textContent !== t) e.textContent = t; }, 100);
 setInterval(() => { const e = $('tmr'); if (e && G?.timer) { const t = clock(secsLeft()); if (e.textContent !== t) e.textContent = t; } }, 100);
 new ResizeObserver(fit).observe($('stage'));
 document.fonts.ready.then(fit);
