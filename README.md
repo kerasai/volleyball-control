@@ -14,7 +14,7 @@ Keeps score, draws the score bug and graphics in OBS, and switches cameras. You 
 
 ## Every match
 
-Run `npm start`, open the setup page, set names and colors, choose the emphasized team, then Start new match.
+Run `npm start`, open the setup page, set names and colors, choose the emphasized team, add a start time if you want a countdown, then Start new match. The phone offers a graphic before the match, between sets and after it.
 
 ## Team graphics
 

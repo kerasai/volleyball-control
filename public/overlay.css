@@ -57,10 +57,11 @@ html,body{margin:0;background:transparent;overflow:hidden;font:16px/1.5 Archivo,
 @keyframes slam{from{transform:scale(2.2);opacity:0}}@keyframes up{from{transform:translateY(60%);opacity:0}}
 @keyframes shine{to{left:120%}}@keyframes pop{0%{transform:scale(.4)}60%{transform:scale(1.35)}}
 .sc span{display:block}@keyframes ring{50%{box-shadow:0 0 0 calc(9*var(--u)) var(--a),0 0 calc(56*var(--u)) var(--a)}}
-/* Panel between sets. #take starts 4% down and is 74.5% tall, so 61.7% of it is the middle of the picture. */
+/* Panels between sets and after the match. #take starts 4% down and is 74.5% tall, so 61.7% of it is the middle of the picture. */
 #over{transition:opacity .3s}#over.off{opacity:0}
 .card{position:absolute;left:50%;top:61.7%;translate:-50% -50%;width:calc(900*var(--u));border-radius:calc(14*var(--u));overflow:hidden;background:#15171c;color:#fff;box-shadow:0 calc(8*var(--u)) calc(30*var(--u)) #0009;animation:card .45s cubic-bezier(.2,.8,.2,1) both}
 @keyframes card{from{opacity:0;transform:translateY(calc(40*var(--u)))}}
+.card.wide{width:calc(1120*var(--u))}.cw{white-space:nowrap;overflow:hidden;margin-left:calc(28*var(--u))}
 .card>div{display:flex;align-items:center;padding:0 calc(28*var(--u))}
 .ch{height:calc(76*var(--u));justify-content:space-between;font-size:calc(26*var(--u));font-weight:650;font-variant-numeric:tabular-nums}.ch b{font-size:calc(38*var(--u));font-weight:850}
 .cl{height:calc(34*var(--u));color:#b9bec7;font-size:calc(18*var(--u));font-weight:650}
@@ -70,3 +71,7 @@ html,body{margin:0;background:transparent;overflow:hidden;font:16px/1.5 Archivo,
 .cs,.ct{flex:none;width:calc(84*var(--u));text-align:center;font-variant-numeric:tabular-nums}.cr .cs{font-size:calc(38*var(--u));font-weight:600;opacity:.7}.cr .cs.w{font-weight:850;opacity:1}
 .ct{width:calc(124*var(--u));margin-left:calc(12*var(--u))}.cr .ct{align-self:stretch;display:grid;place-items:center;background:var(--s);color:var(--si);font-size:calc(58*var(--u));font-weight:850}
 .cf{height:calc(62*var(--u));justify-content:space-between;font-size:calc(24*var(--u));font-weight:750}.cf span{font-weight:550;color:#d5d9df}
+.card>.duo{position:relative;padding:0;gap:calc(3*var(--u));height:calc(250*var(--u))}
+.half{flex:1;align-self:stretch;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(16*var(--u));padding:0 calc(36*var(--u));background:var(--g);color:var(--i);border-top:calc(8*var(--u)) solid var(--a)}
+.half .ca:not(:empty){width:calc(124*var(--u));height:calc(124*var(--u));margin:0}.half .cn{flex:none;width:100%;height:calc(56*var(--u));line-height:calc(56*var(--u));text-align:center}
+.duo i{position:absolute;left:50%;top:50%;translate:-50% -50%;width:calc(60*var(--u));height:calc(60*var(--u));border-radius:50%;background:#15171c;color:#fff;display:grid;place-items:center;font-style:normal;font-weight:800;font-size:calc(24*var(--u))}

@@ -1,7 +1,7 @@
 // The scoring screen. Sends button presses to the Mac and draws whatever state comes back.
 import { link } from './link.js';
 import { clock, esc, look } from '/shared/look.js';
-import { EARNED, ERRORS, betweenSets, canHype, goal, name, order, setWinner, tag, winsMatch } from '/shared/rules.js';
+import { EARNED, ERRORS, beforeMatch, betweenSets, canHype, goal, name, order, setWinner, tag, winsMatch } from '/shared/rules.js';
 
 const $ = id => document.getElementById(id);
 let S = null, G = null, was = {}, hit = '', drawn = '', hideNotice = 0;
@@ -27,9 +27,10 @@ function team(k, side) {
 }
 function middle() {
   const m = G.match, w = setWinner(G);
-  if (m.done) return `<div class="end" style="${styleOf(m.done)}"><b>${short(m.done)} wins the match</b><button class="go" data-do="newMatch">Start new match</button><span></span></div>`;
+  if (m.done) return `<div class="end" style="${styleOf(m.done)}"><b>${short(m.done)} wins the match</b>${G.pop?.kind === 'final' ? '<button class="go" data-do="clear">Hide final graphic</button>' : '<button class="go" data-do="final">Show final graphic</button>'}<button data-do="newMatch">Start new match</button></div>`;
   if (w) return `<div class="end" style="${styleOf(w)}"><b>${short(w)} wins set ${m.no}, ${m[w].pts}–${m[w === 'a' ? 'b' : 'a'].pts}</b><button class="go" data-do="endSet">${winsMatch(G, w) ? 'Confirm final score' : 'Start next set'}</button><button data-do="swap">Swap left and right</button></div>`;
   if (canHype(G)) return `<div class="end" style="${styleOf(G.offer)}"><b>${short(G.offer)} timeout <span data-left></span></b><button class="go" data-do="hype">Play big timeout graphic</button><button data-do="skipHype">Skip</button></div>`;
+  if (beforeMatch(G)) return `<div class="end" style="${styleOf(order(G)[0])}"><b>Before the match</b>${G.pop?.kind === 'pregame' ? '<button class="go" data-do="clear">Hide pregame graphic</button>' : '<button class="go" data-do="pregame">Show pregame graphic</button>'}<button data-do="swap">Swap left and right</button></div>`;
   if (betweenSets(G)) return `<div class="end" style="${styleOf(order(G)[0])}"><b>Set ${m.no} is next</b>${G.pop?.kind === 'break' ? '<button class="go" data-do="clear">Hide set break graphic</button>' : '<button class="go" data-do="setBreak">Show set break graphic</button>'}<button data-do="swap">Swap left and right</button></div>`;
   const l = m.last, off = l ? '' : 'disabled', reason = (r, earned) => `<button data-reason="${r}" ${earned ? 'data-earned' : ''} class="${m.why === r ? 'sel' : ''}" ${off}>${r}</button>`;
   return `<div class="mid ${l ? '' : 'off'}" style="${styleOf(l || order(G)[0])}"><h3>${l ? `Point ${short(l)}. Add a reason?` : 'Score a point to add a reason'}</h3><div class="gr earn">${EARNED.map(r => reason(r, true)).join('')}</div><div class="gr err">${ERRORS.map(r => reason(r)).join('')}<button data-sheet="own" ${off}>Custom</button></div></div>`;

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { apply, canHype, expire, goal, matchLength, newGame, setWinner, tag } from '../shared/rules.js';
+import { apply, canHype, expire, goal, matchLength, newGame, setWinner, startLeft, startMoment, tag } from '../shared/rules.js';
 
 const T = 1_000_000;
 const at = (a, b, change = {}) => { const g = newGame(); Object.assign(g.setup, change); g.match.a.pts = a; g.match.b.pts = b; return g; };
@@ -46,6 +46,20 @@ test('confirming a set resets points and timeouts, and the deciding set goes to 
   assert.equal(g.pop.text, 'Match win'); assert.equal(g.pop.sub, 'Sets 2–1');
   apply(g, { do: 'endSet' }, T); assert.equal(g.match.done, 'a'); assert.equal(point(g, 'b'), false);
 });
+test('the pregame panel shows only before the first point', () => {
+  const g = at(0, 0);
+  assert.ok(apply(g, { do: 'pregame' }, T)); assert.equal(g.pop.kind, 'pregame'); assert.equal(expire(g, T + 9e6), false);
+  point(g, 'a'); assert.equal(g.pop, null); assert.equal(apply(g, { do: 'pregame' }, T), false);
+});
+test('a start time is optional, counts down, and is not carried into a later match', () => {
+  const now = new Date(2026, 5, 6, 18, 0).getTime(), g = at(0, 0), set = startAt => apply(g, { do: 'setup', patch: { startAt } }, now);
+  assert.equal(startLeft(g, now), null);
+  set(startMoment('18:30', now)); assert.equal(startLeft(g, now), 1800);
+  assert.equal(startLeft(g, now + 40 * 60_000), 0); assert.equal(startLeft(g, now + 100 * 60_000), null, 'an old time is ignored');
+  assert.equal(startMoment('09:00', now), new Date(2026, 5, 7, 9, 0).getTime(), 'long past means tomorrow');
+  set(startMoment('', now)); assert.equal(startLeft(g, now), null);
+  const played = at(24, 0, { best: 1, deciding: 25, startAt: T - 5 }); point(played, 'a'); apply(played, { do: 'endSet' }, T); assert.equal(played.setup.startAt, 0);
+});
 test('the set break panel shows between sets only, and set scores are kept', () => {
   const g = at(24, 20), act = (o, now = T) => apply(g, { do: o }, now);
   assert.equal(act('setBreak'), false);
@@ -56,6 +70,13 @@ test('the set break panel shows between sets only, and set scores are kept', () 
   assert.equal(act('setBreak'), false, 'not once the set has started');
   act('undo'); act('undo'); assert.deepEqual(g.match.scores, []); assert.equal(g.match.a.pts, 25);
   delete g.match.scores; act('endSet'); assert.equal(g.match.scores.length, 1, 'a match saved by an older version');
+});
+test('the final panel needs a finished match and stays until a new one', () => {
+  const g = at(24, 20, { best: 1, target: 25, deciding: 25 }), act = o => apply(g, { do: o }, T);
+  point(g, 'a'); assert.equal(act('final'), false, 'not before the score is confirmed');
+  act('endSet'); assert.equal(g.match.done, 'a'); assert.equal(act('setBreak'), false);
+  assert.ok(act('final')); assert.equal(g.pop.kind, 'final'); assert.deepEqual(g.match.scores, [{ a: 25, b: 20 }]);
+  assert.equal(expire(g, T + 9e6), false); act('newMatch'); assert.equal(g.pop, null); assert.deepEqual(g.match.scores, []);
 });
 test('only the emphasized team\'s own successes go big', () => {
   const g = at(1, 1);

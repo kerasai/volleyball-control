@@ -20,7 +20,8 @@ export const newGame = () => ({
       b: { full: 'Visitors', short: 'VIS', p: '#ffffff', s: '#1d4fd1', art: '' },
     },
     left: 'a', emph: 'a', nbar: 'full',
-    best: 3, target: 25, deciding: 15, cap: 0, timeouts: 2, timeoutSecs: 60, breakSecs: 180,
+    best: 3, target: 25, deciding: 15, cap: 0, timeouts: 2, timeoutSecs: 60, breakSecs: 180, finalNote: 'Thanks for watching',
+    startAt: 0, pregameNote: 'Match starts soon', // startAt is a moment in ms, or 0 for no start time
     fx: { glow: true, rings: true, streaks: true, panel: true },
   },
   match: freshMatch(2),
@@ -54,6 +55,20 @@ export const goal = g => (Math.min(g.match.a.pts, g.match.b.pts) >= target(g) - 
 // Match length for the score bug. A single-set match needs no line.
 export const matchLength = g => (g.setup.best > 1 ? `Best of ${g.setup.best}` : '');
 export const canHype = g => !!g.setup.emph && !g.match.done && g.offer === other(g.setup.emph);
+// Before the match: nothing has been scored yet
+export const beforeMatch = g => !g.match.done && g.match.no === 1 && !g.match.a.pts && !g.match.b.pts;
+// A start time more than an hour old belongs to an earlier match, so it no longer counts.
+const STALE = 3_600_000;
+// Seconds until the start time (0 once it has passed), or null without one
+export const startLeft = (g, now) => { const t = g.setup.startAt; return !t || now - t > STALE ? null : Math.max(0, Math.ceil((t - now) / 1000)); };
+// Turns "18:30" into that moment today, or tomorrow if it is already long past
+export const startMoment = (text, now) => {
+  const [, h, min] = /^(\d\d):(\d\d)/.exec(text) || [];
+  if (!h) return 0;
+  const d = new Date(now); d.setHours(+h, +min, 0, 0);
+  if (now - d > STALE) d.setDate(d.getDate() + 1);
+  return d.getTime();
+};
 // Between sets: a set has been confirmed and the next one has no points yet
 export const betweenSets = g => !g.match.done && g.match.no > 1 && !g.match.a.pts && !g.match.b.pts;
 // "Set point", "Match point", "Set win", "Match win" or '' for one team
@@ -113,8 +128,12 @@ const ACTIONS = {
   },
   skipHype(g) { g.offer = ''; },
   dead(g, { text }, now) { if (!text) return false; show(g, now, { kind: 'dead', text, ms: 0 }); },
+  // The panel before the match. It stays until it is hidden or the first point is scored.
+  pregame(g, _, now) { if (!beforeMatch(g)) return false; show(g, now, { kind: 'pregame', k: '', text: 'Pregame', ms: 0 }); },
   // The panel between sets. It stays until it is hidden or the next point is scored.
   setBreak(g, _, now) { if (!betweenSets(g)) return false; show(g, now, { kind: 'break', k: '', text: 'Set break', ms: 0 }); },
+  // The result after the match. It stays until it is hidden or a new match starts.
+  final(g, _, now) { if (!g.match.done) return false; show(g, now, { kind: 'final', k: '', text: 'Final result', ms: 0 }); },
   clear(g, _, now) { show(g, now, null); },
   endSet(g, _, now) {
     const k = setWinner(g), m = g.match;
@@ -123,7 +142,7 @@ const ACTIONS = {
     m[k].sets++;
     m.scores = [...(m.scores || []), { a: m.a.pts, b: m.b.pts }]; // a match saved by an older version has no list
     m.breakAt = now;
-    if (m[k].sets >= setsNeeded(g)) m.done = k;
+    if (m[k].sets >= setsNeeded(g)) { m.done = k; if (g.setup.startAt <= now) g.setup.startAt = 0; } // that start time has been used
     else {
       m.no++;
       for (const t of TEAMS) Object.assign(m[t], { pts: 0, to: g.setup.timeouts });
@@ -169,8 +188,9 @@ const ACTIONS = {
     if (['a', 'b', ''].includes(patch.emph)) s.emph = patch.emph;
     if (['full', 'short'].includes(patch.nbar)) s.nbar = patch.nbar;
     if ([1, 3, 5].includes(patch.best)) s.best = patch.best;
+    for (const f of ['finalNote', 'pregameNote']) if (typeof patch[f] === 'string') s[f] = patch[f].trim().slice(0, 60);
     const num = (f, lo, hi) => { if (Number.isFinite(patch[f])) s[f] = Math.min(hi, Math.max(lo, Math.round(patch[f]))); };
-    num('target', 5, 50); num('deciding', 5, 50); num('cap', 0, 99); num('timeouts', 0, 4); num('timeoutSecs', 5, 600); num('breakSecs', 0, 900);
+    num('target', 5, 50); num('deciding', 5, 50); num('cap', 0, 99); num('timeouts', 0, 4); num('timeoutSecs', 5, 600); num('breakSecs', 0, 900); num('startAt', 0, 8e15);
     for (const f of Object.keys(EFFECTS)) if (typeof patch.fx?.[f] === 'boolean') s.fx[f] = patch.fx[f];
     if (s.timeouts !== before) for (const k of TEAMS) g.match[k].to = Math.max(0, s.timeouts - (before - g.match[k].to));
   },
