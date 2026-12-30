@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { apply, canHype, expire, goal, matchLength, newGame, setWinner, startLeft, startMoment, tag } from '../shared/rules.js';
+import { apply, bugOn, canHype, expire, goal, matchLength, newGame, setWinner, startLeft, startMoment, tag } from '../shared/rules.js';
 
 const T = 1_000_000;
 const at = (a, b, change = {}) => { const g = newGame(); Object.assign(g.setup, change); g.match.a.pts = a; g.match.b.pts = b; return g; };
@@ -50,6 +50,16 @@ test('the pregame panel shows only before the first point', () => {
   const g = at(0, 0);
   assert.ok(apply(g, { do: 'pregame' }, T)); assert.equal(g.pop.kind, 'pregame'); assert.equal(expire(g, T + 9e6), false);
   point(g, 'a'); assert.equal(g.pop, null); assert.equal(apply(g, { do: 'pregame' }, T), false);
+});
+test('the score bug waits out the warmups, then stays for good', () => {
+  const g = at(0, 0), act = (o, x) => apply(g, { do: o, ...x }, T);
+  assert.equal(bugOn(g), false); assert.equal(act('warm', { v: 'nope' }), false);
+  act('pregame'); act('warm', { v: 'strip' }); assert.equal(g.pop, null); assert.equal(g.match.warm, 'strip'); assert.equal(bugOn(g), false);
+  point(g, 'a'); assert.equal(bugOn(g), true); assert.equal(act('warm', { v: '' }), false, 'not once play has started');
+  act('undo'); assert.equal(g.match.a.pts, 0); assert.equal(bugOn(g), true, 'undoing the first point keeps it up');
+  act('newMatch'); assert.equal(bugOn(g), false);
+  act('warm', { v: 'bug' }); assert.equal(bugOn(g), true);
+  act('newMatch'); act('timeout', { k: 'b' }); assert.equal(bugOn(g), true, 'a timeout needs its countdown');
 });
 test('a start time is optional, counts down, and is not carried into a later match', () => {
   const now = new Date(2026, 5, 6, 18, 0).getTime(), g = at(0, 0), set = startAt => apply(g, { do: 'setup', patch: { startAt } }, now);

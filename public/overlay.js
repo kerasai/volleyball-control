@@ -2,9 +2,10 @@
 import { link } from './link.js';
 import { ART } from '/shared/art.js';
 import { clock, esc, look } from '/shared/look.js';
-import { goal, matchLength, name, order, startLeft, tag } from '/shared/rules.js';
+import { bugOn, goal, matchLength, name, order, startLeft, tag } from '/shared/rules.js';
 
 const $ = id => document.getElementById(id);
+const PREVIEW = location.search === '?preview'; // the setup page always wants to see the score bug
 const drawn = {}; // last content of each part, so an unrelated update never restarts an animation
 const once = (part, key, draw) => { const k = JSON.stringify(key); if (drawn[part] !== k) { drawn[part] = k; draw(); return true; } };
 const seenTag = { a: ['', 0], b: ['', 0] };
@@ -12,7 +13,7 @@ let G = null, first = true, lastEvent = 0;
 
 // Shrinks long names and messages until they fit their box.
 const fit = () => {
-  for (const e of document.querySelectorAll('.nm b,.tk b,.reg,.dead,.card .cn,.cw')) {
+  for (const e of document.querySelectorAll('.nm b,.tk b,.reg,.dead,.card .cn,.wt .cn,.cw')) {
     e.style.fontSize = '';
     let f = parseFloat(getComputedStyle(e).fontSize); const min = f * .2;
     const over = () => e.scrollWidth > e.clientWidth + 1 || (e.matches('.tk b') && !e.closest('.art') && e.offsetWidth > e.closest('.tk').clientWidth * .915);
@@ -87,10 +88,17 @@ function drawCard() {
   $('take').innerHTML = `<div class="card ${sets.length > 3 ? 'wide' : ''}"><div class="ch">${head}</div><div class="cl"><span class="cn"></span>${sets.map((_, i) => `<span class="cs">Set ${i + 1}</span>`).join('')}<span class="ct">Sets</span></div>${order(G).map(row).join('')}<div class="cf">${foot}</div></div>`;
 }
 
+// During warmups there is no score: either a clean picture, or a slim strip. A dead ball message uses the strip too.
+const stripText = () => startText() || 'Warmups';
+function drawStrip() {
+  const { pop, match } = G, hidden = PREVIEW || bugOn(G) || isCard(pop);
+  $('strip').innerHTML = hidden ? '' : pop?.kind === 'dead' ? `<div class="dead">${esc(pop.text)}</div>`
+    : match.warm === 'strip' ? `${order(G).map(k => `<div class="wt" style="${styleOf(k)}"><b class="cn">${esc(name(G, k))}</b></div>`).join('')}<div class="ws" id="stm">${stripText()}</div>` : '';
+}
+
 function drawBig() {
   const { pop, setup } = G, big = pop && ['big', 'win', 'hype'].includes(pop.kind);
   $('glow').innerHTML = $('take').innerHTML = '';
-  $('over').classList.toggle('off', isCard(pop)); // the panel shows the same score, so the bar steps aside
   if (isCard(pop)) return pop.kind === 'pregame' ? drawPregame() : drawCard();
   if (!big) return;
   const art = design(setup.teams[pop.k].art);
@@ -129,10 +137,14 @@ const net = link({
     const newBar = once('bar', [match, setup, pop], () => drawBar(bump));
     const newRow = once('row', [setup, G.timer, pop, tag(G, 'a'), tag(G, 'b')], drawRow);
     const newBig = once('big', [pop, setup, isCard(pop) && match], drawBig);
-    if (newBar || newRow || newBig) fit();
+    const newStrip = once('strip', [setup, pop, match.warm, bugOn(G)], drawStrip);
+    // A panel shows the same score, so the bar steps aside for it. It also waits out the warmups.
+    $('over').classList.toggle('off', isCard(pop) || !(PREVIEW || bugOn(G)));
+    if (newBar || newRow || newBig || newStrip) fit();
     if (pop?.kind === 'hype' && newBig) { pulse(); pulseScore(); }
   },
 });
+setInterval(() => { const e = $('stm'), t = e && stripText(); if (e && e.textContent !== t) e.textContent = t; }, 100);
 setInterval(() => { const e = $('brk'), t = e && liveText(); if (e && e.textContent !== t) e.textContent = t; }, 100);
 setInterval(() => { const e = $('tmr'); if (e && G?.timer) { const t = clock(secsLeft()); if (e.textContent !== t) e.textContent = t; } }, 100);
 new ResizeObserver(fit).observe($('stage'));

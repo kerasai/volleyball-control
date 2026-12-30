@@ -34,6 +34,7 @@ Decided
 Decided
 - Panels over the live camera, not full screen. The phone offers them, nothing appears by itself, and the next point takes them down. The score bug hides while one is up.
 - Before the match: both teams, a line set on the setup page, and a countdown to an optional start time.
+- During warmups the score bug stays off. The phone picks what viewers see: the pregame panel, a strip with names and countdown, a clean picture, or the score bug. The first point brings the bug up.
 - Between sets: every finished set's score, sets won, the next set and a countdown.
 - After the match: the winner, every set's score and a closing line, set on the setup page. It stays until hidden or a new match starts.
 

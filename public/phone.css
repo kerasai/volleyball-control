@@ -29,3 +29,4 @@ body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-i
 .lost #ui{opacity:.35;pointer-events:none}
 #ask{position:absolute;inset:0;z-index:6;background:#0c0e11;display:grid;place-content:center;gap:10px;padding:20px;text-align:center}#ask input,#ask button{min-height:48px;border-radius:10px;font-size:18px;text-align:center}#ask input{border:1px solid #59616c;background:#1c2025}#ask button{border:0;background:#f3f4f6;color:#15171c;font-weight:700}
 @media(prefers-reduced-motion:reduce){.hit .sc{animation:none}}
+.views{display:grid;grid-template-columns:1fr 1fr;gap:8px}.views button{font-size:17px}

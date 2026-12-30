@@ -30,7 +30,10 @@ function middle() {
   if (m.done) return `<div class="end" style="${styleOf(m.done)}"><b>${short(m.done)} wins the match</b>${G.pop?.kind === 'final' ? '<button class="go" data-do="clear">Hide final graphic</button>' : '<button class="go" data-do="final">Show final graphic</button>'}<button data-do="newMatch">Start new match</button></div>`;
   if (w) return `<div class="end" style="${styleOf(w)}"><b>${short(w)} wins set ${m.no}, ${m[w].pts}–${m[w === 'a' ? 'b' : 'a'].pts}</b><button class="go" data-do="endSet">${winsMatch(G, w) ? 'Confirm final score' : 'Start next set'}</button><button data-do="swap">Swap left and right</button></div>`;
   if (canHype(G)) return `<div class="end" style="${styleOf(G.offer)}"><b>${short(G.offer)} timeout <span data-left></span></b><button class="go" data-do="hype">Play big timeout graphic</button><button data-do="skipHype">Skip</button></div>`;
-  if (beforeMatch(G)) return `<div class="end" style="${styleOf(order(G)[0])}"><b>Before the match</b>${G.pop?.kind === 'pregame' ? '<button class="go" data-do="clear">Hide pregame graphic</button>' : '<button class="go" data-do="pregame">Show pregame graphic</button>'}<button data-do="swap">Swap left and right</button></div>`;
+  if (beforeMatch(G)) {
+    const now = G.pop?.kind === 'pregame' ? 'pregame' : m.warm || '', views = [['pregame', 'Pregame graphic'], ['strip', 'Names and countdown'], ['', 'Clean picture'], ['bug', 'Score bug']];
+    return `<div class="end" style="${styleOf(order(G)[0])}"><b>Warmups: viewers see</b><div class="views">${views.map(([v, label]) => `<button class="${v === now ? 'go' : ''}" aria-pressed="${v === now}" ${v === 'pregame' ? 'data-do="pregame"' : `data-do="warm" data-v="${v}"`}>${label}</button>`).join('')}</div><button data-do="swap">Swap left and right</button></div>`;
+  }
   if (betweenSets(G)) return `<div class="end" style="${styleOf(order(G)[0])}"><b>Set ${m.no} is next</b>${G.pop?.kind === 'break' ? '<button class="go" data-do="clear">Hide set break graphic</button>' : '<button class="go" data-do="setBreak">Show set break graphic</button>'}<button data-do="swap">Swap left and right</button></div>`;
   const l = m.last, off = l ? '' : 'disabled', reason = (r, earned) => `<button data-reason="${r}" ${earned ? 'data-earned' : ''} class="${m.why === r ? 'sel' : ''}" ${off}>${r}</button>`;
   return `<div class="mid ${l ? '' : 'off'}" style="${styleOf(l || order(G)[0])}"><h3>${l ? `Point ${short(l)}. Add a reason?` : 'Score a point to add a reason'}</h3><div class="gr earn">${EARNED.map(r => reason(r, true)).join('')}</div><div class="gr err">${ERRORS.map(r => reason(r)).join('')}<button data-sheet="own" ${off}>Custom</button></div></div>`;
@@ -65,7 +68,7 @@ $('app').onclick = e => {
   else if (d.reason) net.send('reason', { text: d.reason, earned: 'earned' in d });
   else if (d.dead) { net.send('dead', { text: d.dead }); sheet(''); }
   else if (d.do === 'newMatch' && !G.match.done && !confirm('Start a new match? Undo can bring this one back.')) return;
-  else if (d.do) { net.send(d.do, { k: d.k, field: d.field, by: +d.by }); if (d.do === 'newMatch') sheet(''); }
+  else if (d.do) { net.send(d.do, { k: d.k, v: d.v, field: d.field, by: +d.by }); if (d.do === 'newMatch') sheet(''); }
 };
 $('deadgo').onclick = () => { const text = $('deadtxt').value.trim(); if (text) { net.send('dead', { text }); sheet(''); } };
 $('ask').onsubmit = e => { e.preventDefault(); net.setPin($('pin').value); };

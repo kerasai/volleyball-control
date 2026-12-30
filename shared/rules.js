@@ -36,6 +36,7 @@ export const newGame = () => ({
 export const freshMatch = timeouts => ({
   a: { pts: 0, sets: 0, to: timeouts }, b: { pts: 0, sets: 0, to: timeouts },
   serve: 'a', first: 'a', no: 1, last: null, why: '', done: '',
+  warm: '',     // what viewers see before the first point: '' clean picture, 'strip' names and countdown, 'bug' score bug
   scores: [],   // final score of each finished set: [{ a, b }]
   breakAt: 0,   // when the last set was confirmed, so the break countdown runs from there
 });
@@ -57,6 +58,7 @@ export const matchLength = g => (g.setup.best > 1 ? `Best of ${g.setup.best}` : 
 export const canHype = g => !!g.setup.emph && !g.match.done && g.offer === other(g.setup.emph);
 // Before the match: nothing has been scored yet
 export const beforeMatch = g => !g.match.done && g.match.no === 1 && !g.match.a.pts && !g.match.b.pts;
+export const bugOn = g => !beforeMatch(g) || g.match.warm === 'bug';
 // A start time more than an hour old belongs to an earlier match, so it no longer counts.
 const STALE = 3_600_000;
 // Seconds until the start time (0 once it has passed), or null without one
@@ -90,6 +92,7 @@ const endTimeout = g => { g.timer = null; g.offer = ''; };
 const ACTIONS = {
   point(g, { k }, now) {
     if (setWinner(g) || g.match.done) return false;
+    g.match.warm = 'bug'; // set before remembering, so undoing the first point keeps the score bug up
     remember(g, `point, ${name(g, k, 'short')}`);
     const m = g.match, o = other(k);
     m[k].pts++; m.serve = k; m.last = k; m.why = '';
@@ -113,6 +116,7 @@ const ACTIONS = {
   },
   timeout(g, { k }, now) {
     if (!g.match[k].to || g.match.done || setWinner(g)) return false;
+    g.match.warm = 'bug'; // the countdown sits on the score bug
     remember(g, `timeout, ${name(g, k, 'short')}`);
     g.match[k].to--;
     g.timer = { k, at: now, end: now + g.setup.timeoutSecs * 1000 };
@@ -130,6 +134,12 @@ const ACTIONS = {
   dead(g, { text }, now) { if (!text) return false; show(g, now, { kind: 'dead', text, ms: 0 }); },
   // The panel before the match. It stays until it is hidden or the first point is scored.
   pregame(g, _, now) { if (!beforeMatch(g)) return false; show(g, now, { kind: 'pregame', k: '', text: 'Pregame', ms: 0 }); },
+  // Chooses the view during warmups, and takes the pregame panel down to show it.
+  warm(g, { v }, now) {
+    if (!beforeMatch(g) || !['', 'strip', 'bug'].includes(v)) return false;
+    g.match.warm = v;
+    if (g.pop?.kind === 'pregame') show(g, now, null);
+  },
   // The panel between sets. It stays until it is hidden or the next point is scored.
   setBreak(g, _, now) { if (!betweenSets(g)) return false; show(g, now, { kind: 'break', k: '', text: 'Set break', ms: 0 }); },
   // The result after the match. It stays until it is hidden or a new match starts.
@@ -162,6 +172,7 @@ const ACTIONS = {
     if (!['pts', 'sets', 'to'].includes(field) || ![1, -1].includes(by)) return false;
     const v = g.match[k][field] + by, max = { pts: 99, sets: setsNeeded(g), to: g.setup.timeouts }[field];
     if (v < 0 || v > max) return false;
+    if (field !== 'to') g.match.warm = 'bug';
     remember(g, 'correction');
     g.match[k][field] = v; g.match.last = null; g.match.why = '';
     show(g, now, null);

@@ -4,7 +4,7 @@
 <header><h1>Match setup</h1><p id="state" role="status"></p></header>
 <form id="ask" hidden><label>PIN shown in the app's window on the Mac<input id="pin" inputmode="numeric" autocomplete="off"></label><button class="main">Connect</button></form>
 <main id="page" hidden>
-<div id="tv"><iframe src="/overlay" title="Score bug preview"></iframe></div><p id="warn" role="status"></p>
+<div id="tv"><iframe src="/overlay?preview" title="Score bug preview"></iframe></div><p>This preview always shows the score bug. On the stream it stays off until the first point, unless you show it from the phone.</p><p id="warn" role="status"></p>
 <div class="row"><button class="main" data-do="swap">Swap left and right</button><button data-do="newMatch">Start new match</button><button data-do="clear">Hide graphic</button></div>
 <div class="two" id="teams"></div>
 <h2>Match</h2><div class="cfg" id="match"></div>
