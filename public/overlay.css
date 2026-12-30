@@ -1,0 +1,59 @@
+/* Score bug and graphics. --u is one pixel of a 1280-wide picture, so everything scales with the source size.
+   There is deliberately no prefers-reduced-motion rule: this is the broadcast picture, not a page someone reads. */
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:transparent;overflow:hidden;font:16px/1.5 Archivo,Arial,sans-serif}
+#stage{container-type:inline-size;aspect-ratio:16/9;width:100vw;max-height:100vh;overflow:hidden;position:relative}
+#over,#take{--u:calc(100cqw/1280)}#over{position:absolute;left:4%;right:4%;bottom:5%;display:flex;flex-direction:column;filter:drop-shadow(0 calc(5*var(--u)) calc(8*var(--u)) #0008)}
+#bar{display:flex;gap:calc(3*var(--u));position:relative;height:calc(92*var(--u))}
+.t{flex:1;display:flex;position:relative;background:var(--g);color:var(--i)}
+.t:before{content:'';position:absolute;inset:0 0 auto;height:calc(8*var(--u));background:var(--a)}
+.t:first-child{border-radius:calc(10*var(--u)) 0 0 calc(10*var(--u));overflow:clip}
+.n{flex:1;padding:calc(12*var(--u)) calc(16*var(--u)) 0 calc(20*var(--u));display:flex;flex-direction:column;justify-content:center;gap:calc(5*var(--u))}
+.nm{display:flex;align-items:center;gap:calc(12*var(--u));height:calc(36*var(--u))}
+.nm b{font-size:calc(31*var(--u));line-height:1.15;font-weight:800;white-space:nowrap;overflow:hidden}
+.srv{flex:none;width:calc(15*var(--u));height:calc(15*var(--u));border-radius:50%;background:var(--a)}
+.sb{display:flex;gap:calc(14*var(--u));align-items:center;font-size:calc(17*var(--u));line-height:1;font-weight:650}
+.sb i{display:inline-block;width:calc(28*var(--u));height:calc(7*var(--u));border-radius:9px;background:currentColor;opacity:.28;margin-right:calc(5*var(--u))}.sb i.on{background:var(--a);opacity:1}
+.sc{width:calc(112*var(--u));display:grid;place-items:center;background:var(--s);color:var(--si);font-size:calc(58*var(--u));font-weight:850;font-variant-numeric:tabular-nums;line-height:1;padding-top:calc(6*var(--u))}
+.st{width:calc(140*var(--u));background:#15171c;color:#fff;border-radius:0 calc(10*var(--u)) calc(10*var(--u)) 0;display:flex;flex-direction:column;justify-content:center;align-items:center;font-size:calc(16*var(--u));line-height:1.25}.st b{font-size:calc(26*var(--u))}
+.hot{z-index:2;box-shadow:0 0 0 calc(4*var(--u)) var(--a),0 0 calc(30*var(--u)) var(--a)}.hot .sc{background:var(--b);color:var(--bi)}
+.bump .sc span{animation:pop .7s cubic-bezier(.2,1.6,.4,1)}.bump.hot{animation:ring .55s 3}
+#pop{display:flex;gap:calc(3*var(--u));height:calc(56*var(--u));align-items:flex-end}
+/* These sit directly on the bar and slide up from behind it, so the two read as one piece. #over.up squares the corner underneath. */
+#over.up .t:first-child{border-top-left-radius:0}
+/* Exactly one team's section of the bar: what is left after the 140 set box and two 3 gaps, halved. */
+.reg,.gap{flex:none;width:calc((100% - 146*var(--u))/2)}
+.reg{height:calc(46*var(--u));background:var(--g);color:var(--i);border-radius:calc(10*var(--u)) calc(10*var(--u)) 0 0;display:flex;align-items:center;gap:calc(12*var(--u));padding:0 calc(20*var(--u));font-size:calc(23*var(--u));font-weight:700;white-space:nowrap;overflow:hidden;animation:rise .3s both}.reg b{margin-left:auto;font-size:calc(30*var(--u));font-weight:850;font-variant-numeric:tabular-nums}.reg span{font-weight:500;font-size:calc(19*var(--u))}
+.dead{flex:1;height:calc(46*var(--u));background:#15171c;color:#fff;border-radius:calc(10*var(--u)) calc(10*var(--u)) 0 0;display:grid;place-items:center;font-size:calc(26*var(--u));font-weight:750;white-space:nowrap;overflow:hidden;animation:rise .3s both}
+.gs{width:calc(140*var(--u))}
+.tag{background:var(--b);color:var(--bi);font-weight:850;font-size:calc(25*var(--u));justify-content:center;animation:none}.tag.pulse{animation:rise .3s var(--d) both,beat .9s calc(.3s + var(--d)) 3}
+.hy{position:absolute;inset:0;display:grid;grid-template-columns:100%;place-items:center;animation:gone .35s 9s ease-in forwards}.hy>*{grid-area:1/1}
+.hy svg{width:calc(440*var(--u));height:calc(458*var(--u));fill:var(--a);stroke:var(--p);stroke-width:70;stroke-linejoin:round;paint-order:stroke fill;overflow:visible;animation:slam .4s cubic-bezier(.2,1.5,.4,1) both}
+.hy img{width:calc(440*var(--u));height:calc(458*var(--u));animation:slam .4s cubic-bezier(.2,1.5,.4,1) both}.hy img,.tk img{object-fit:contain}
+.hy b{position:relative;font-size:calc(204*var(--u));line-height:1;font-weight:900;font-style:italic;font-stretch:112%;white-space:nowrap;color:var(--a);-webkit-text-stroke:calc(28*var(--u)) var(--p);paint-order:stroke fill;filter:drop-shadow(0 calc(8*var(--u)) calc(14*var(--u)) #0009);animation:slam .4s .15s cubic-bezier(.2,1.5,.4,1) both}
+.hy q{width:calc(300*var(--u));height:calc(300*var(--u));border-radius:50%;border:calc(12*var(--u)) solid var(--a);opacity:0;quotes:none}.hy q:before,.hy q:after{content:none}
+.hy u{width:calc(34*var(--u));height:108%;background:linear-gradient(90deg,var(--a) 65%,var(--p) 65%);opacity:0;transform:skewX(-22deg)}
+#glow i{position:absolute;inset:0;opacity:0;box-shadow:inset 0 0 0 .7cqw var(--a),inset 0 0 9cqw 1.5cqw var(--a)}
+.win b{font-size:calc(230*var(--u))}.tk.win{animation:wipe .45s cubic-bezier(.2,.8,.2,1) both,gone .35s 5.15s ease-in forwards}.win em{font-size:calc(76*var(--u))}
+.tk s{position:absolute;top:-8%;width:calc(14*var(--u));height:calc(26*var(--u));background:var(--a);animation:fall 2.4s linear 2 both}.tk s:nth-of-type(3n){background:#fff}.tk s:nth-of-type(3n+1){background:var(--p)}
+.tk .txt{display:contents}.tk.art{display:flex;align-items:center;--side:-1}.tk.art.r{flex-direction:row-reverse;--side:1}
+.art .ball{position:relative;flex:none;width:calc(490*var(--u));height:calc(500*var(--u));margin:0 calc(20*var(--u)) 0 calc(34*var(--u));fill:var(--a);animation:roll .9s .15s cubic-bezier(.2,.9,.3,1) both,spin 14s 1.05s linear infinite}
+.art.r .ball{margin:0 calc(34*var(--u)) 0 calc(20*var(--u))}
+.art .ghost{position:absolute;width:calc(1050*var(--u));height:calc(1080*var(--u));top:calc(-270*var(--u));left:calc(500*var(--u));fill:var(--a);opacity:.13}.art.r .txt{margin:0 0 0 calc(34*var(--u))}.art.r .ghost{left:calc(-370*var(--u))}
+.art .txt{margin-right:calc(44*var(--u));display:flex;flex:1;flex-direction:column;align-items:center;position:relative}.art .txt b{max-width:100%}
+@keyframes roll{from{transform:translateX(calc(var(--side)*130%)) rotate(calc(var(--side)*400deg))}}@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes fall{to{top:108%;transform:rotate(700deg) translateX(calc(40*var(--u)))}}
+#take{position:absolute;inset:4% 4% 21.5%;pointer-events:none}
+.tk{position:absolute;inset:0;border-radius:calc(18*var(--u));overflow:hidden;background:var(--g);color:var(--i);display:grid;place-items:center;align-content:center;animation:wipe .45s cubic-bezier(.2,.8,.2,1) both,gone .35s 2.85s ease-in forwards}
+.tk.r{--from:inset(0 0 0 100%)}
+.tk u{position:absolute;top:-5%;bottom:-5%;width:30%;transform:skewX(-22deg);background:var(--b)}
+.tk u:nth-child(1){left:-9%;animation:inl .6s .1s cubic-bezier(.2,.8,.2,1) both}.tk u:nth-child(2){right:-9%;animation:inr .6s .1s cubic-bezier(.2,.8,.2,1) both}
+.tk u:nth-child(3){left:23%;width:2%;animation:inl .7s .22s both}.tk u:nth-child(4){right:23%;width:2%;animation:inr .7s .22s both}
+.tk u:nth-child(5){left:-50%;width:34%;background:linear-gradient(90deg,#fff0,#fff8,#fff0);animation:shine 1.2s .75s both}
+.tk b{position:relative;max-width:92%;font-size:calc(250*var(--u));line-height:1;font-weight:900;font-style:italic;font-stretch:112%;white-space:nowrap;padding:0 calc(22*var(--u));-webkit-text-stroke:calc(14*var(--u)) var(--tb);paint-order:stroke fill;animation:slam .5s .3s cubic-bezier(.2,1.5,.4,1) both}
+.tk em{position:relative;font-style:normal;font-weight:800;font-size:calc(58*var(--u));line-height:1.2;padding:0 calc(24*var(--u));border-radius:calc(8*var(--u));background:var(--tb);animation:up .4s .6s both}
+@keyframes wipe{from{clip-path:var(--from,inset(0 100% 0 0))}to{clip-path:inset(0)}}@keyframes gone{to{opacity:0;transform:scale(1.06)}}
+@keyframes inl{from{transform:skewX(-22deg) translateX(-160%)}}@keyframes inr{from{transform:skewX(-22deg) translateX(160%)}}@keyframes beat{50%{filter:brightness(1.4)}}@keyframes rise{from{transform:translateY(100%)}}
+@keyframes slam{from{transform:scale(2.2);opacity:0}}@keyframes up{from{transform:translateY(60%);opacity:0}}
+@keyframes shine{to{left:120%}}@keyframes pop{0%{transform:scale(.4)}60%{transform:scale(1.35)}}
+.sc span{display:block}@keyframes ring{50%{box-shadow:0 0 0 calc(9*var(--u)) var(--a),0 0 calc(56*var(--u)) var(--a)}}

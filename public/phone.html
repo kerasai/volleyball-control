@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Scoring</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="stylesheet" href="/public/fonts/archivo.css"><link rel="stylesheet" href="/public/phone.css"></head>
+<body><div id="app"><div id="lost" role="alert" hidden>Connection to the Mac lost. Reconnecting…</div><div id="notice" role="status" hidden></div><div id="ui"></div>
+<div class="sheet" id="s-dead" hidden><header>Dead ball banner<button data-x>Close</button></header><div class="list" id="msgs"></div><div class="ln"><input type="text" id="deadtxt" placeholder="Custom message" aria-label="Custom message" maxlength="60"><button class="go" id="deadgo">Show</button></div></div>
+<div class="sheet" id="s-own" hidden><header>Custom reason<button data-x>Close</button></header><div class="ln"><input type="text" id="owntxt" placeholder="Type a reason" aria-label="Custom reason" maxlength="40"></div><div class="list" id="ownat"></div></div>
+<div class="sheet" id="s-fix" hidden><header>Fix the score<button data-x>Close</button></header><div class="fx" id="fx"></div><div class="list"><button data-do="swap">Swap left and right</button><button data-do="newMatch">Start new match</button></div></div>
+
+<form id="ask" hidden><b>Enter the PIN shown on the Mac</b><input id="pin" inputmode="numeric" autocomplete="off" aria-label="PIN"><button>Connect</button></form>
+</div><script type="module" src="/public/phone.js"></script></body></html>

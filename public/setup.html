@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Match setup</title><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="/public/fonts/archivo.css"><link rel="stylesheet" href="/public/setup.css"></head><body>
+<header><h1>Match setup</h1><p id="state" role="status"></p></header>
+<form id="ask" hidden><label>PIN shown in the app's window on the Mac<input id="pin" inputmode="numeric" autocomplete="off"></label><button class="main">Connect</button></form>
+<main id="page" hidden>
+<div id="tv"><iframe src="/overlay" title="Score bug preview"></iframe></div><p id="warn" role="status"></p>
+<div class="row"><button class="main" data-do="swap">Swap left and right</button><button data-do="newMatch">Start new match</button><button data-do="clear">Hide graphic</button></div>
+<div class="two" id="teams"></div>
+<h2>Match</h2><div class="cfg" id="match"></div>
+<h3>Pulsing effects in the big timeout graphic</h3><div class="row" id="fx"></div>
+<h2>Cameras and controller keys</h2><p>Match each camera to its OBS scene. To set a key, click its box and press the key on the controller.</p>
+<div class="cams" id="cams"></div><div class="cfg" id="keys"></div>
+<h2>Saved dead ball messages</h2><label>One per line, up to 12<textarea id="msgs" rows="7"></textarea></label>
+</main><script type="module" src="/public/setup.js"></script></body></html>
